@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>给妈妈的礼物</title>
+  <style>
+    :root {
+      --color-primary: #E85D75;
+      --color-secondary: #F4A2B3;
+      --color-accent: #D63047;
+      --color-warm: #FFF5F7;
+      --color-highlight: #FF6B8A;
+      --color-neutral: #B895A5;
+      --color-cert-bg: #FFFBFC;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-stack);
+      background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-accent) 100%);
+      color: var(--color-warm);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section {
+      opacity: 0;
+      transform: translateY(40px);
+      padding: 64px 24px;
+    }
+
+    .section.visible {
+      animation: sectionEnter 0.6s ease-out forwards;
+    }
+
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      z-index: 50;
+      background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-accent) 100%);
+      transition: opacity 0.6s ease-out;
+    }
+
+    .envelope-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      width: 280px;
+      height: 180px;
+      position: relative;
+      transition: transform 0.8s ease-in-out;
+      background: var(--color-accent);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .envelope-letter {
+      position: absolute;
+      bottom: -80%;
+      left: 10%;
+      width: 80%;
+      height: 80%;
+      background: var(--color-warm);
+      border-radius: 4px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+      font-size: 14px;
+      padding: 12px;
+      text-align: center;
+      line-height: 1.6;
+      transition: bottom 0.5s ease-out 0.2s;
+    }
+
+    .envelope-letter.show {
+      bottom: 10%;
+    }
+
+    .envelope-bottom {
+      display: none;
+    }
+
+    .envelope-left {
+      display: none;
+    }
+
+    .envelope-right {
+      display: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 48%;
+      background: var(--color-primary);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.4s ease-out;
+      z-index: 3;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .envelope-flap.open {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-seal {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      background: var(--color-highlight);
+      border-radius: 50%;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-wrapper.slide-out {
+      transform: translateY(-120vh);
+      opacity: 0;
+    }
+
+    .open-btn {
+      min-width: 160px;
+      min-height: 48px;
+      padding: 12px 32px;
+      border-radius: 28px;
+      background: var(--color-secondary);
+      color: #FFFFFF;
+      border: none;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.2s ease-out, transform 0.2s ease-out;
+    }
+
+    .open-btn:hover {
+      background: #E08899;
+      transform: scale(1.05);
+    }
+
+    .open-btn:active {
+      background: #D07080;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: var(--color-warm);
+      opacity: 0.7;
+      text-align: center;
+    }
+
+    .main-content {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .main-content.active {
+      animation: contentFadeIn 0.6s ease-out forwards;
+    }
+
+    .main-content.scrollable {
+      overflow-y: auto;
+    }
+
+    .time-corridor {
+      min-height: 100vh;
+      padding: 80px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--color-warm);
+      color: var(--color-accent);
+    }
+
+    .time-corridor h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .time-corridor .divider {
+      width: 60px;
+      height: 2px;
+      background: var(--color-secondary);
+      margin: 0 auto 32px;
+    }
+
+    .time-corridor p {
+      max-width: 560px;
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--color-accent);
+      text-indent: 2em;
+      text-align: left;
+      margin-bottom: 48px;
+    }
+
+    .scroll-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-neutral);
+      font-size: 13px;
+    }
+
+    .icon-arrow-down {
+      width: 32px;
+      height: 32px;
+      position: relative;
+      animation: bounceDown 1.5s ease-in-out infinite;
+    }
+
+    .icon-arrow-down::after {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-right: 3px solid var(--color-secondary);
+      border-bottom: 3px solid var(--color-secondary);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .power-section {
+      background: var(--color-primary);
+      padding: 64px 24px;
+    }
+
+    .power-section h2 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--color-warm);
+      margin-bottom: 8px;
+    }
+
+    .power-section .subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--color-secondary);
+      margin-bottom: 48px;
+    }
+
+    .card-grid {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .power-card {
+      perspective: 1000px;
+      width: 200px;
+      height: 280px;
+      cursor: pointer;
+    }
+
+    .power-card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .power-card.flipped .power-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .power-card-front,
+    .power-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .power-card-front {
+      background: var(--color-accent);
+      color: var(--color-warm);
+    }
+
+    .power-card-back {
+      background: var(--color-warm);
+      color: var(--color-accent);
+      transform: rotateY(180deg);
+    }
+
+    .power-card-back .back-label {
+      font-size: 12px;
+      color: var(--color-neutral);
+      margin-bottom: 12px;
+    }
+
+    .power-card-back .back-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+    }
+
+    .power-card-back .back-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      text-align: center;
+      color: var(--color-accent);
+    }
+
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-icon svg {
+      width: 48px;
+      height: 48px;
+      fill: none;
+      stroke: var(--color-secondary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .scratch-section {
+      background: var(--color-warm);
+      padding: 64px 24px;
+    }
+
+    .scratch-section h2 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--color-primary);
+      margin-bottom: 8px;
+    }
+
+    .scratch-section .subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--color-neutral);
+      margin-bottom: 48px;
+    }
+
+    .scratch-grid {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .scratch-area {
+      position: relative;
+      width: 200px;
+      height: 120px;
+      border-radius: 12px;
+      border: 2px solid var(--color-secondary);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .scratch-prize {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-accent);
+      background: #FFFFFF;
+      padding: 12px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .scratch-prize.revealed {
+      animation: prizeReveal 0.3s ease-out;
+    }
+
+    .scratch-coating {
+      position: absolute;
+      inset: 0;
+      background: var(--color-neutral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--color-warm);
+      z-index: 2;
+      transition: opacity 0.15s ease-out;
+    }
+
+    .scratch-coating.scratched {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scratch-complete-msg {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 16px;
+      color: var(--color-secondary);
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    }
+
+    .scratch-complete-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .certificate-section {
+      background: var(--color-primary);
+      padding: 80px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .certificate {
+      width: 560px;
+      max-width: 100%;
+      padding: 48px 56px;
+      background: var(--color-cert-bg);
+      border: 3px solid var(--color-secondary);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .certificate::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--color-secondary);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .certificate-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--color-secondary);
+      z-index: 2;
+    }
+
+    .corner-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+    .corner-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+    .corner-br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+    .certificate-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-highlight);
+      text-align: center;
+      letter-spacing: 4px;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-body {
+      font-size: 18px;
+      line-height: 2;
+      color: var(--color-accent);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-body .highlight-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 2px;
+      margin: 16px 0;
+    }
+
+    .certificate-signature {
+      margin-top: 40px;
+      text-align: right;
+      font-size: 16px;
+      color: var(--color-accent);
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-date {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 16px;
+      color: var(--color-accent);
+      position: relative;
+      z-index: 1;
+    }
+
+    .year-clickable {
+      color: var(--color-highlight);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      padding: 4px;
+    }
+
+    .seal-container {
+      position: absolute;
+      bottom: 60px;
+      right: 60px;
+      width: 100px;
+      height: 100px;
+      z-index: 10;
+    }
+
+    .seal {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      opacity: 0;
+    }
+
+    .seal.dropped {
+      animation: sealDrop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .seal-outer {
+      position: absolute;
+      inset: 0;
+      border: 4px solid var(--color-highlight);
+      border-radius: 50%;
+    }
+
+    .seal-inner {
+      position: absolute;
+      inset: 8px;
+      border: 2px solid var(--color-highlight);
+      border-radius: 50%;
+    }
+
+    .seal-star {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      background: var(--color-highlight);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+
+    .seal-text {
+      position: absolute;
+      inset: 0;
+    }
+
+    .seal-text span {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform-origin: center 40px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--color-highlight);
+      letter-spacing: 1px;
+    }
+
+    .certificate.stamped {
+      animation: certificateShake 0.2s ease-out;
+    }
+
+    .ending-section {
+      min-height: 100vh;
+      padding: 80px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--color-warm);
+      color: var(--color-accent);
+    }
+
+    .ending-section h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .ending-section .ending-text {
+      max-width: 480px;
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--color-accent);
+      margin-bottom: 16px;
+    }
+
+    .ending-hint {
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--color-neutral);
+    }
+
+    .easter-egg-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--color-highlight);
+      color: var(--color-warm);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 107, 138, 0.4);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+      animation: eggPulse 2s ease-in-out infinite;
+    }
+
+    .easter-egg-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 24px rgba(255, 107, 138, 0.5);
+    }
+
+    .icon-heart-btn {
+      width: 24px;
+      height: 24px;
+      position: relative;
+    }
+
+    .icon-heart-btn::before,
+    .icon-heart-btn::after {
+      content: '';
+      position: absolute;
+      width: 13px;
+      height: 20px;
+      background: currentColor;
+      border-radius: 13px 13px 0 0;
+    }
+
+    .icon-heart-btn::before {
+      left: 11px;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+
+    .icon-heart-btn::after {
+      left: 0;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
+
+    .dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(214, 48, 71, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease-out;
+    }
+
+    .dialog-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dialog-box {
+      width: 320px;
+      max-width: 90vw;
+      padding: 32px;
+      background: var(--color-cert-bg);
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dialog-overlay.active .dialog-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .dialog-box h3 {
+      font-size: 22px;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+    }
+
+    .dialog-box p {
+      font-size: 16px;
+      color: var(--color-accent);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .dialog-close-btn {
+      min-width: 100px;
+      min-height: 44px;
+      padding: 10px 24px;
+      background: var(--color-secondary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 24px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s ease-out;
+    }
+
+    .dialog-close-btn:hover {
+      background: #E08899;
+    }
+
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: var(--color-accent);
+      color: var(--color-warm);
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1.6;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+      max-width: 80vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    @keyframes sectionEnter {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes contentFadeIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    @keyframes prizeReveal {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes sealDrop {
+      0% { transform: translateY(-300px) rotate(-30deg) scale(1.5); opacity: 0; }
+      60% { transform: translateY(10px) rotate(5deg) scale(0.95); opacity: 1; }
+      80% { transform: translateY(-5px) rotate(-2deg) scale(1.02); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes certificateShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    @keyframes eggPulse {
+      0%, 100% { box-shadow: 0 4px 16px rgba(255, 107, 138, 0.4); }
+      50% { box-shadow: 0 4px 24px rgba(255, 107, 138, 0.6); }
+    }
+
+    @media (max-width: 430px) {
+      :root { font-size: 15px; }
+
+      .envelope-wrapper {
+        width: 220px;
+        height: 140px;
+      }
+
+      .open-btn {
+        min-width: 140px;
+        padding: 10px 28px;
+        font-size: 16px;
+      }
+
+      .section { padding: 40px 16px; }
+
+      .container { max-width: 100%; padding: 0 16px; }
+
+      .time-corridor { padding: 60px 16px; }
+      .time-corridor h1 { font-size: 24px; }
+
+      .power-section h2 { font-size: 24px; }
+      .card-grid { flex-direction: column; align-items: center; gap: 20px; }
+      .power-card { width: 160px; height: 220px; }
+
+      .scratch-section h2 { font-size: 24px; }
+      .scratch-grid { flex-direction: column; align-items: center; gap: 16px; }
+      .scratch-area { width: 260px; height: 100px; }
+
+      .certificate { width: 100%; padding: 32px 24px; }
+      .certificate-title { font-size: 22px; }
+      .certificate-body { font-size: 15px; }
+      .seal-container { bottom: 40px; right: 30px; width: 80px; height: 80px; }
+      .seal-text span { top: 8px; transform-origin: center 32px; font-size: 9px; }
+      .seal-star { width: 28px; height: 28px; }
+
+      .ending-section h2 { font-size: 24px; }
+      .ending-section .ending-text { font-size: 16px; }
+    }
+
+    @media (max-width: 359px) {
+      :root { font-size: 14px; }
+      .open-btn { min-width: 120px; padding: 8px 20px; font-size: 15px; }
+      .power-card { width: 140px; height: 200px; }
+      .scratch-area { width: 240px; }
+    }
+
+    @media (min-width: 431px) and (max-width: 768px) {
+      .card-grid { gap: 20px; }
+      .certificate { width: 480px; }
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .section { padding: 72px 40px; }
+      .certificate { width: 520px; }
+    }
+
+    @media (min-width: 1025px) {
+      .section { padding: 80px 40px; }
+      .container { max-width: 720px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="envelope-overlay" id="envelopeOverlay">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope-letter">
+        有些话<br>想写下来<br>给你看
+      </div>
+      <div class="envelope-bottom"></div>
+      <div class="envelope-left"></div>
+      <div class="envelope-right"></div>
+      <div class="envelope-flap" id="envelopeFlap"></div>
+      <div class="envelope-seal">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="var(--color-warm)">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <button class="open-btn" id="openBtn">拆开看看</button>
+      <p class="hint-text">
+        给妈妈的一份小礼物
+      </p>
+    </div>
+  </div>
+
+  <div class="main-content" id="mainContent">
+
+    <section class="time-corridor section" id="section1">
+      <div class="container">
+        <h1>妈，母亲节快乐</h1>
+        <div class="divider"></div>
+        <p>
+          妈妈，天天开心，嘻嘻
+        </p>
+        <div class="scroll-hint">
+          <span>向下滑动</span>
+          <div class="icon-arrow-down"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="power-section section" id="section2">
+      <div class="container">
+        <h2>妈妈超能力图鉴</h2>
+        <p class="subtitle">点击卡片，解锁隐藏技能</p>
+        <div class="card-grid">
+          <div class="power-card" data-card="1">
+            <div class="power-card-inner">
+              <div class="power-card-front">
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                  </svg>
+                </div>
+                <span class="card-title">唠叨魔法师</span>
+              </div>
+              <div class="power-card-back">
+                <span class="back-label">超能力揭秘</span>
+                <span class="back-title">唠叨魔法师</span>
+                <p class="back-desc">
+                  嘻嘻
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="power-card" data-card="2">
+            <div class="power-card-inner">
+              <div class="power-card-front">
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                </div>
+                <span class="card-title">烹饪艺术家</span>
+              </div>
+              <div class="power-card-back">
+                <span class="back-label">超能力揭秘</span>
+                <span class="back-title">烹饪艺术家</span>
+                <p class="back-desc">
+                  嘻嘻
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="power-card" data-card="3">
+            <div class="power-card-inner">
+              <div class="power-card-front">
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                </div>
+                <span class="card-title">温暖守护神</span>
+              </div>
+              <div class="power-card-back">
+                <span class="back-label">超能力揭秘</span>
+                <span class="back-title">温暖守护神</span>
+                <p class="back-desc">
+                  嘻嘻
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scratch-section section" id="section3">
+      <div class="container">
+        <h2>刮奖</h2>
+        <p class="subtitle">手指滑动，刮开涂层，看看藏在里面的话</p>
+        <div class="scratch-grid">
+          <div class="scratch-area" data-scratch="1">
+            <div class="scratch-prize">妈妈，辛苦了</div>
+            <div class="scratch-coating">刮开看看</div>
+          </div>
+          <div class="scratch-area" data-scratch="2">
+            <div class="scratch-prize">妈妈，天天开心</div>
+            <div class="scratch-coating">刮开看看</div>
+          </div>
+          <div class="scratch-area" data-scratch="3">
+            <div class="scratch-prize">妈妈，母亲节快乐</div>
+            <div class="scratch-coating">刮开看看</div>
+          </div>
+        </div>
+        <div class="scratch-complete-msg" id="scratchComplete">所有的奖都已经翻开啦</div>
+      </div>
+    </section>
+
+    <section class="certificate-section section" id="section4">
+      <div class="certificate" id="certificate">
+        <div class="certificate-corner corner-tl"></div>
+        <div class="certificate-corner corner-tr"></div>
+        <div class="certificate-corner corner-bl"></div>
+        <div class="certificate-corner corner-br"></div>
+        <div class="certificate-title">荣誉证书</div>
+        <div class="certificate-body">
+          兹授予本人母亲<br>
+          <div class="highlight-name">"年度最佳妈妈"</div>
+          荣誉称号。该同志数十年如一日，擅长在唠叨中关爱、在细节里温暖，是本人成长路上最温暖的港湾。此证虽无公章，但绝对真心。
+        </div>
+        <div class="certificate-signature">
+          颁证人：你的孩子
+        </div>
+        <div class="certificate-date">
+          二〇<span class="year-clickable" id="yearClickable">二六</span>年五月十一日
+        </div>
+        <div class="seal-container">
+          <div class="seal" id="seal">
+            <div class="seal-outer"></div>
+            <div class="seal-inner"></div>
+            <div class="seal-star"></div>
+            <div class="seal-text" id="sealText"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ending-section section" id="section5">
+      <div class="container">
+        <h2>妈妈，母亲节快乐</h2>
+        <p class="ending-hint">
+          点击右下角图标，有惊喜
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="easter-egg-btn" id="easterEggBtn" aria-label="惊喜彩蛋">
+    <div class="icon-heart-btn"></div>
+  </button>
+
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog-box">
+      <h3>妈妈的口头禅</h3>
+      <p id="dialogQuote"></p>
+      <button class="dialog-close-btn" id="dialogCloseBtn">知道了</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const envelopeOverlay = document.getElementById('envelopeOverlay');
+    const envelope = document.getElementById('envelope');
+    const envelopeFlap = document.getElementById('envelopeFlap');
+    const openBtn = document.getElementById('openBtn');
+    const mainContent = document.getElementById('mainContent');
+
+    openBtn.addEventListener('click', () => {
+      envelopeFlap.classList.add('open');
+      envelope.querySelector('.envelope-letter').classList.add('show');
+      setTimeout(() => {
+        envelope.classList.add('slide-out');
+      }, 800);
+      setTimeout(() => {
+        envelopeOverlay.classList.add('hidden');
+        mainContent.classList.add('active');
+        document.body.style.overflow = 'auto';
+        setTimeout(() => {
+          document.getElementById('section1').classList.add('visible');
+        }, 100);
+      }, 1600);
+    });
+
+    const cards = document.querySelectorAll('.power-card');
+    let flippedCard = null;
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        if (flippedCard && flippedCard !== card) {
+          flippedCard.classList.remove('flipped');
+        }
+        card.classList.toggle('flipped');
+        flippedCard = card.classList.contains('flipped') ? card : null;
+      });
+    });
+
+    const scratchAreas = document.querySelectorAll('.scratch-area');
+    let scratchedCount = 0;
+    const scratchCompleteMsg = document.getElementById('scratchComplete');
+
+    scratchAreas.forEach(area => {
+      const coating = area.querySelector('.scratch-coating');
+      const prize = area.querySelector('.scratch-prize');
+      let isScratched = false;
+
+      const handleScratch = (e) => {
+        if (isScratched) return;
+        e.preventDefault();
+
+        const rect = area.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          coating.classList.add('scratched');
+          if (!isScratched) {
+            isScratched = true;
+            scratchedCount++;
+            prize.classList.add('revealed');
+            if (scratchedCount >= 3) {
+              scratchCompleteMsg.classList.add('show');
+            }
+          }
+        }
+      };
+
+      area.addEventListener('touchstart', handleScratch, { passive: false });
+      area.addEventListener('touchmove', handleScratch, { passive: false });
+      area.addEventListener('mousedown', (e) => {
+        handleScratch(e);
+        const onMouseMove = (ev) => handleScratch(ev);
+        const onMouseUp = () => {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+        };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+      area.addEventListener('click', handleScratch);
+    });
+
+    const certificate = document.getElementById('certificate');
+    const seal = document.getElementById('seal');
+    let sealTriggered = false;
+
+    const sealText = document.getElementById('sealText');
+    const sealChars = '最佳妈妈';
+    const angleStep = 180 / (sealChars.length - 1);
+    sealChars.split('').forEach((char, i) => {
+      const span = document.createElement('span');
+      span.textContent = char;
+      span.style.transform = `translateX(-50%) rotate(${-90 + i * angleStep}deg)`;
+      sealText.appendChild(span);
+    });
+
+    const sealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5 && !sealTriggered) {
+          sealTriggered = true;
+          seal.classList.add('dropped');
+          certificate.classList.add('stamped');
+          sealObserver.disconnect();
+        }
+      });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+
+    sealObserver.observe(certificate);
+
+    const sections = document.querySelectorAll('.section');
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+          entry.target.classList.add('visible');
+          sectionObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: [0, 0.1, 0.2, 0.5, 1] });
+
+    sections.forEach(section => {
+      sectionObserver.observe(section);
+    });
+
+    const yearClickable = document.getElementById('yearClickable');
+    const toast = document.getElementById('toast');
+    let yearClickCount = 0;
+    let yearClickTimer = null;
+
+    yearClickable.addEventListener('click', () => {
+      yearClickCount++;
+
+      if (yearClickCount >= 3) {
+        showToast('感谢你来当我的妈妈，我很幸运。');
+        yearClickCount = 0;
+        if (yearClickTimer) clearTimeout(yearClickTimer);
+      } else {
+        if (yearClickTimer) clearTimeout(yearClickTimer);
+        yearClickTimer = setTimeout(() => {
+          yearClickCount = 0;
+        }, 2000);
+      }
+    });
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    const easterEggBtn = document.getElementById('easterEggBtn');
+    const dialogOverlay = document.getElementById('dialogOverlay');
+    const dialogCloseBtn = document.getElementById('dialogCloseBtn');
+    const dialogQuote = document.getElementById('dialogQuote');
+
+    const momQuotes = [
+      '早点睡，别熬夜。',
+      '多吃点，你看你瘦的。',
+      '穿暖和点，别冻着。'
+    ];
+
+    easterEggBtn.addEventListener('click', () => {
+      const randomQuote = momQuotes[Math.floor(Math.random() * momQuotes.length)];
+      dialogQuote.textContent = randomQuote;
+      dialogOverlay.classList.add('active');
+    });
+
+    dialogCloseBtn.addEventListener('click', () => {
+      dialogOverlay.classList.remove('active');
+    });
+
+    dialogOverlay.addEventListener('click', (e) => {
+      if (e.target === dialogOverlay) {
+        dialogOverlay.classList.remove('active');
+      }
+    });
+
+    document.body.style.overflow = 'hidden';
+  </script>
+</body>
+</html>
